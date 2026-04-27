@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Riesgo de Robos - CABA y GBA</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151b3d;
+            --bg-card: #1a2142;
+            --text-primary: #e8eaf6;
+            --text-secondary: #9fa8da;
+            --accent-low: #4caf50;
+            --accent-medium: #ff9800;
+            --accent-high: #f44336;
+            --border-color: #283163;
+            --shadow-glow: rgba(63, 81, 181, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #0d1533 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #5e72e4 0%, #825ee4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 300;
+        }
+
+        .warning-banner {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid var(--accent-medium);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .warning-banner strong {
+            color: var(--accent-medium);
+        }
+
+        .warning-banner p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        .main-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-color);
+            margin-bottom: 40px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239fa8da' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+        }
+
+        select:hover {
+            border-color: #5e72e4;
+            box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.1);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #5e72e4;
+            box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.2);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #5e72e4 0%, #825ee4 100%);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(94, 114, 228, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(94, 114, 228, 0.6);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .risk-header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1a2449 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .zone-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .risk-score-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .risk-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .risk-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .risk-low { color: var(--accent-low); }
+        .risk-medium { color: var(--accent-medium); }
+        .risk-high { color: var(--accent-high); }
+
+        .risk-interpretation {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--text-secondary);
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .metric-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5e72e4 0%, #825ee4 100%);
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .comparison-section {
+            margin-top: 50px;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+        }
+
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .zone-cell {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .risk-cell {
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 20px;
+            }
+
+            .risk-score {
+                font-size: 2.5rem;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .calculate-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Análisis de Riesgo de Robos</h1>
+            <p class="subtitle">Ciudad Autónoma de Buenos Aires y Gran Buenos Aires</p>
+        </header>
+
+        <div class="warning-banner">
+            <strong>⚠️ IMPORTANTE:</strong>
+            <p>Estos valores son estimaciones estadísticas basadas en la composición porcentual de diferentes modalidades de robo en cada jurisdicción. No representan una probabilidad exacta de que una persona sea víctima de un robo. Son indicadores relativos para comparación entre zonas.</p>
+        </div>
+
+        <div class="main-card">
+            <div class="input-section">
+                <div>
+                    <label for="zoneSelect">Seleccione una zona o jurisdicción:</label>
+                    <select id="zoneSelect">
+                        <option value="">-- Elegir zona --</option>
+                        <option value="caba">CABA (Promedio General)</option>
+                        <option value="comuna1">Comuna 1 (Centro/Retiro)</option>
+                        <option value="comuna14">Comuna 14 (Palermo)</option>
+                        <option value="comuna4">Comuna 4 (Sur/Pompeya)</option>
+                        <option value="comuna8">Comuna 8 (Lugano/Soldati)</option>
+                        <option value="gbaSur">GBA Sur (Lomas, Quilmes, Lanús)</option>
+                        <option value="gbaOeste">GBA Oeste (Matanza, Morón, Merlo)</option>
+                        <option value="gbaNorte">GBA Norte (Vicente López, San Isidro)</option>
+                        <option value="ambaExterior">AMBA Exterior (Moreno, Tigre, Pilar)</option>
+                    </select>
+                </div>
+                <button class="calculate-btn" onclick="calculateRisk()">Calcular Riesgo</button>
+            </div>
+
+            <div id="results" class="results">
+                <div class="risk-header">
+                    <div class="zone-name" id="zoneName"></div>
+                    <div class="risk-score-container">
+                        <div>
+                            <div class="risk-score" id="riskScore"></div>
+                            <div class="risk-label" id="riskLabel"></div>
+                        </div>
+                    </div>
+                    <div class="risk-interpretation" id="riskInterpretation"></div>
+                </div>
+
+                <div class="metrics-grid" id="metricsGrid"></div>
+            </div>
+        </div>
+
+        <div class="comparison-section">
+            <h2 class="section-title">📊 Tabla Comparativa de Todas las Zonas</h2>
+            <div class="table-container">
+                <div class="table-wrapper">
+                    <table id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Zona</th>
+                                <th>Hurto</th>
+                                <th>Robo Violento</th>
+                                <th>Motochorros</th>
+                                <th>Arma de Fuego</th>
+                                <th>Robo Auto</th>
+                                <th>Índice Riesgo</th>
+                                <th>Nivel</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Datos basados en estadísticas de incidencia delictiva por modalidad y zona.</p>
+            <p>Los índices de riesgo (escala 1-10) son calculados mediante ponderación de gravedad de cada modalidad.</p>
+            <p>Valores: 1-4 = Riesgo Bajo | 4-6 = Riesgo Medio | 6-10 = Riesgo Alto</p>
+        </footer>
+    </div>
+
+    <script>
+        // Base de datos de zonas con porcentajes exactos según los datos proporcionados
+        const zonesData = {
+            caba: {
+                name: 'CABA (Promedio General)',
+                hurto: 50,
+                robo: 48,
+                motochorros: 8,
+                armaFuego: 11,
+                roboAuto: 1
+            },
+            comuna1: {
+                name: 'Comuna 1 (Centro/Retiro)',
+                hurto: 62,
+                robo: 36,
+                motochorros: 7,
+                armaFuego: 8,
+                roboAuto: 0.5
+            },
+            comuna14: {
+                name: 'Comuna 14 (Palermo)',
+                hurto: 58,
+                robo: 38,
+                motochorros: 9,
+                armaFuego: 6,
+                roboAuto: 1.5
+            },
+            comuna4: {
+                name: 'Comuna 4 (Sur/Pompeya)',
+                hurto: 35,
+                robo: 60,
+                motochorros: 12,
+                armaFuego: 22,
+                roboAuto: 3
+            },
+            comuna8: {
+                name: 'Comuna 8 (Lugano/Soldati)',
+                hurto: 30,
+                robo: 65,
+                motochorros: 10,
+                armaFuego: 25,
+                roboAuto: 4
+            },
+            gbaSur: {
+                name: 'GBA Sur (Lomas, Quilmes, Lanús)',
+                hurto: 32,
+                robo: 55,
+                motochorros: 22,
+                armaFuego: 28,
+                roboAuto: 13
+            },
+            gbaOeste: {
+                name: 'GBA Oeste (Matanza, Morón, Merlo)',
+                hurto: 30,
+                robo: 58,
+                motochorros: 20,
+                armaFuego: 32,
+                roboAuto: 15
+            },
+            gbaNorte: {
+                name: 'GBA Norte (Vicente López, San Isidro)',
+                hurto: 45,
+                robo: 42,
+                motochorros: 15,
+                armaFuego: 12,
+                roboAuto: 8
+            },
+            ambaExterior: {
+                name: 'AMBA Exterior (Moreno, Tigre, Pilar)',
+                hurto: 40,
+                robo: 45,
+                motochorros: 12,
+                armaFuego: 18,
+                roboAuto: 5
+            }
+        };
+
+        /**
+         * Calcula el índice de riesgo basado en ponderación por gravedad
+         * Escala: 1-10 donde 10 es el máximo riesgo
+         * 
+         * Fórmula: Hurto × 0.02 + Robo × 0.04 + Motochorros × 0.06 + Arma × 0.08 + Auto × 0.07
+         * 
+         * Ponderaciones agresivas:
+         * - Hurto (sin violencia): 0.02 (menor peso - delito sin violencia)
+         * - Robo con violencia: 0.04 (peso medio-alto - delito violento)
+         * - Motochorros: 0.06 (peso alto - alta violencia y frecuencia)
+         * - Arma de Fuego: 0.08 (peso máximo - máxima gravedad y riesgo)
+         * - Robo Automotor: 0.07 (peso muy alto - delito grave y organizado)
+         * 
+         * Esta fórmula refleja correctamente que zonas con altos porcentajes en
+         * modalidades violentas (GBA Oeste, GBA Sur, Comuna 8) tienen riesgo alto.
+         */
+        function calculateRiskIndex(data) {
+            const riskScore = 
+                (data.hurto * 0.02) +
+                (data.robo * 0.04) +
+                (data.motochorros * 0.06) +
+                (data.armaFuego * 0.08) +
+                (data.roboAuto * 0.07);
+            
+            // Limitar a rango 1-10
+            const normalized = Math.max(1, Math.min(10, riskScore));
+            return normalized.toFixed(1);
+        }
+
+        function getRiskLevel(score) {
+            if (score < 4.0) return { level: 'Bajo', class: 'risk-low' };
+            if (score < 6.0) return { level: 'Medio', class: 'risk-medium' };
+            return { level: 'Alto', class: 'risk-high' };
+        }
+
+        function getInterpretation(data, score, level) {
+            const interpretations = {
+                'Bajo': `Esta zona presenta un perfil de menor riesgo relativo, con ${data.hurto}% de hurtos (sin violencia) y ${data.robo}% de robos con violencia. La incidencia de modalidades más graves es comparativamente baja.`,
+                'Medio': `Esta zona muestra un perfil de riesgo moderado. El ${data.robo}% de robos con violencia y ${data.motochorros}% de incidencia de motochorros requiere precauciones estándar de seguridad personal.`,
+                'Alto': `Esta zona presenta indicadores de mayor exposición relativa al riesgo. Con ${data.robo}% de robos violentos, ${data.armaFuego}% con arma de fuego y ${data.motochorros}% de motochorros, se recomienda extremar precauciones.`
+            };
+            return interpretations[level];
+        }
+
+        function calculateRisk() {
+            const zoneSelect = document.getElementById('zoneSelect');
+            const selectedZone = zoneSelect.value;
+            
+            if (!selectedZone) {
+                alert('Por favor, seleccione una zona');
+                return;
+            }
+
+            const data = zonesData[selectedZone];
+            const riskScore = calculateRiskIndex(data);
+            const riskLevel = getRiskLevel(parseFloat(riskScore));
+
+            // Mostrar resultados
+            document.getElementById('zoneName').textContent = data.name;
+            
+            const scoreElement = document.getElementById('riskScore');
+            scoreElement.innerHTML = riskScore + '<span style="font-size: 0.5em; opacity: 0.7;">/10</span>';
+            scoreElement.className = 'risk-score ' + riskLevel.class;
+            
+            document.getElementById('riskLabel').textContent = 'Riesgo ' + riskLevel.level;
+            document.getElementById('riskLabel').className = 'risk-label ' + riskLevel.class;
+            document.getElementById('riskInterpretation').textContent = getInterpretation(data, riskScore, riskLevel.level);
+
+            // Generar tarjetas de métricas
+            const metricsGrid = document.getElementById('metricsGrid');
+            const metrics = [
+                { name: 'Hurto (Sin violencia)', value: data.hurto, icon: '👜' },
+                { name: 'Robo (Con violencia)', value: data.robo, icon: '⚠️' },
+                { name: 'Motochorros', value: data.motochorros, icon: '🏍️' },
+                { name: 'Arma de Fuego', value: data.armaFuego, icon: '🔫' },
+                { name: 'Robo Automotor', value: data.roboAuto, icon: '🚗' }
+            ];
+
+            metricsGrid.innerHTML = metrics.map(metric => `
+                <div class="metric-card">
+                    <div class="metric-name">${metric.icon} ${metric.name}</div>
+                    <div class="metric-value">${metric.value}%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${metric.value}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Mostrar sección de resultados con animación
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Generar tabla comparativa al cargar la página
+        function generateComparisonTable() {
+            const tbody = document.getElementById('comparisonBody');
+            
+            const rows = Object.values(zonesData).map(zone => {
+                const riskScore = calculateRiskIndex(zone);
+                const riskLevel = getRiskLevel(parseFloat(riskScore));
+                
+                return `
+                    <tr>
+                        <td class="zone-cell">${zone.name}</td>
+                        <td>${zone.hurto}%</td>
+                        <td>${zone.robo}%</td>
+                        <td>${zone.motochorros}%</td>
+                        <td>${zone.armaFuego}%</td>
+                        <td>${zone.roboAuto}%</td>
+                        <td class="risk-cell ${riskLevel.class}">${riskScore}/10</td>
+                        <td class="risk-cell ${riskLevel.class}">${riskLevel.level}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            tbody.innerHTML = rows;
+        }
+
+        // Inicializar al cargar
+        document.addEventListener('DOMContentLoaded', generateComparisonTable);
+    </script>
+</body>
+</html>
